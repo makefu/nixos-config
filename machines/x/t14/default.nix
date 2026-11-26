@@ -43,10 +43,11 @@
   boot.extraModulePackages = [ ];
 
   boot.tmp.useTmpfs = true;
-  # zfs 2.4.4 supports kernels up to 7.2; linuxPackages_latest is 7.3.1 and
-  # zfs configure fails on the iops->create() change (openzfs/zfs#19032).
-  # Bump back to latest once openzfs supports 7.3.
-  boot.kernelPackages = pkgs.linuxPackages_7_2;
+  # zfs 2.4.4 supports kernels up to 7.2 (openzfs/zfs#19032); nixpkgs removed
+  # linuxPackages_7_2 once it went EOL, and zfs configure fails on 7.3's
+  # iops->create() change. 6.18 is the newest kernel that still builds zfs
+  # here. Bump back to latest once openzfs supports 7.3.
+  boot.kernelPackages = pkgs.linuxPackages_6_18;
 
   services.fwupd.enable = true;
 
