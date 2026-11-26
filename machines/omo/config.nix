@@ -243,5 +243,5 @@
 
   zramSwap.enable = true;
 
-  services.postgresql.package = pkgs.postgresql_15;
+  services.postgresql.package = pkgs.postgresql_19;
 }

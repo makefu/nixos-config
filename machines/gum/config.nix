@@ -229,4 +229,5 @@
   ];
   # gum is the euer hub itself — deploy over public internet, not via overlay.
   clan.core.networking.targetHost = "root@gum.krebsco.de";
+  services.postgresql.package = pkgs.postgresql_19;
 }
