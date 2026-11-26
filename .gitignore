@@ -5,3 +5,4 @@ nixos.qcow2
 tmp/
 secrets/x2/
 secrets/x/
+__pycache__
