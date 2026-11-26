@@ -36,6 +36,7 @@
     ../../2configs/hw/upower.nix
     ../../2configs/hw/cdrip.nix
     ../../2configs/hw/m-flasher.nix
+    ../../2configs/hw/rockchip-flasher.nix
     # ../../2configs/audio/raop-discover.nix
     #../../2configs/hw/ps4-compat.nix
 
@@ -204,7 +205,8 @@
     ../../2configs/tor.nix
     # ../../2configs/vpn/vpngate.nix
     # ../../2configs/buildbot-standalone.nix
-    #../../2configs/remote-build/aarch64-community.nix
+    ../../2configs/remote-build/aarch64-community.nix
+    ../../2configs/remote-build/aarch64-build-box.nix-community.org.nix
     # ../../2configs/remote-build/gum.nix
     # { nixpkgs.overlays = [ (self: super: super.prefer-remote-fetch self super) ]; }
 
