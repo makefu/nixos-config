@@ -11,6 +11,11 @@
     package = inputs.podfetch.packages.${pkgs.system}.podfetchFull;
     user = "download";
     interval = "6h";
+    # cgroup cap as % of installed RAM (MemoryHigh=80%, MemoryMax=90%).
+    # omo has 16 GiB; podfetch was killed at 9.25 GB anon-rss by global OOM.
+    # The in-process guard (memguard) releases the model pool at 80% of
+    # *available* RAM — the module exports PODFETCH_MEM_LIMIT_PCT from this.
+    memoryLimitPercent = 80;
     settings = {
       notify = {
         enabled = true;
@@ -39,6 +44,13 @@
           language = "de";
           model = "base";
           model_dir = "/var/lib/podfetch/models/whisper";
+          # greedy decode: spans feed the keyword/ML gate, beam search only
+          # costs CPU + KV memory on this 4-core box
+          beam_size = 1;
+          # re-feeding previous text made whisper hallucinate loops on long
+          # episodes and grew the decoder state; keyword detection does not
+          # need it
+          condition_on_previous_text = false;
         };
         # model_dir null -> weights come from the podfetchFull wrapper's
         # $PODFETCH_NEURALBLOCK_DIR (baked at build time).

@@ -1728,11 +1728,11 @@
         "utils": "utils_2"
       },
       "locked": {
-        "lastModified": 1793722740,
-        "narHash": "sha256-KHMmhUrshLN08XflcFOkHFGL6kQjwbLHZQqBhH/+pKM=",
+        "lastModified": 1795810068,
+        "narHash": "sha256-hn7xa/Q4ER4nkyzVpzRtiSAXl06HNSCq7ydeZtGBVbg=",
         "ref": "refs/heads/main",
-        "rev": "7521aef2220ab3134e3def9ab1cde8272ade52d8",
-        "revCount": 44,
+        "rev": "267a1e47225b9c910998fa2d48020689166742a0",
+        "revCount": 46,
         "type": "git",
         "url": "https://cgit.euer.krebsco.de/makefu/podfetch.git"
       },
