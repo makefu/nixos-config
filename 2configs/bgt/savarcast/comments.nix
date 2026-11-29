@@ -29,8 +29,25 @@ in {
   systemd.services.isso.serviceConfig.DynamicUser = lib.mkForce false;
 
   # savarcast is behind traefik, do not configure tls
+  services.nginx.appendHttpConfig = ''
+    map $request_method $bgt_isso_write_key {
+      default "";
+      POST    "bgt-isso";
+    }
+    limit_req_zone $bgt_isso_write_key zone=bgt_isso_write:1m rate=12r/m;
+  '';
   services.nginx.virtualHosts."comments.binaergewitter.de" = {
     locations."/".proxyPass = "http://localhost:9292";
+    locations."= /new" = {
+      proxyPass = "http://localhost:9292";
+      extraConfig = ''
+        # Observe aggregate bursts first; do not trust unverified client IP headers.
+        limit_req zone=bgt_isso_write burst=5 nodelay;
+        limit_req_dry_run on;
+        limit_req_log_level warn;
+        limit_req_status 429;
+      '';
+    };
   };
 
 }
