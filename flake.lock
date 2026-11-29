@@ -1176,6 +1176,23 @@
         "type": "github"
       }
     },
+    "isso": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795991439,
+        "narHash": "sha256-DxO2x2Np0slAzUbV78ytLE5gIYoLwCdixPBBEb92t/Y=",
+        "owner": "makefu",
+        "repo": "isso",
+        "rev": "44409f7b3e52f3e8f5564a6e9114cd6d51e61a1d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "makefu",
+        "ref": "guard-honeypot-field",
+        "repo": "isso",
+        "type": "github"
+      }
+    },
     "kartei": {
       "inputs": {
         "crane": "crane",
@@ -1898,6 +1915,7 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
+        "isso": "isso",
         "kartei": "kartei",
         "kleinclaw": "kleinclaw",
         "lanzaboote": "lanzaboote",

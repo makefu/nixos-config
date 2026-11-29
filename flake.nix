@@ -181,6 +181,13 @@
       url = "github:ilyaZar/kleinclaw";
       flake = false;
     };
+
+    # isso fork with the [guard] honeypot-field patch (savarcast comments);
+    # branch tip = upstream 0.14.0 + guard honeypot commits.
+    isso = {
+      url = "github:makefu/isso/guard-honeypot-field";
+      flake = false;
+    };
   };
 
   description = "Flake of makefu";

@@ -1,8 +1,32 @@
 { config, pkgs, inputs, lib, ... }:
 let
   configFile = config.sops.secrets."bgt-isso.conf".path;
-  #pkg = inputs.nixpkgs-stable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.isso;
-  pkg = pkgs.isso;
+  # makefu/isso fork instead of nixpkgs' fetchgit'd 0.14.0 tarball: adds the
+  # [guard] honeypot-field bot check. The trap input is rendered by the
+  # packaged JS client, so src (and its npm lockfile) must come from the fork.
+  issoSrc = inputs.isso;
+  pkg = pkgs.isso.overrideAttrs (final: prev: {
+    version = "${prev.version}+honeypot";
+    src = issoSrc;
+    npmDeps = pkgs.fetchNpmDeps {
+      src = issoSrc;
+      # fork lockfile adds jest-puppeteer/puppeteer over the 0.14.0 tag
+      hash = "sha256-TWcjXELBnzHBrYEzmfYH5nIFXv9/MFDwMhLTI5r0Kro=";
+    };
+    # npmConfigHook installs every lockfile entry incl. the fork's new optional
+    # test dep puppeteer, whose postinstall wants to fetch Chromium from
+    # storage.googleapis.com. Server build needs neither the browser nor jest.
+    # Merge: nixpkgs' isso sets env.NODE_PATH, which overrideAttrs would drop.
+    env = (prev.env or { }) // { PUPPETEER_SKIP_DOWNLOAD = "true"; };
+    postPatch = ''
+      ${prev.postPatch or ""}
+      # Enable the honeypot guard: bots fill every visible-ish form field, so
+      # a non-empty "organization" submission is rejected with 403 wrong-input.
+      # Kept here rather than in the sops config so the policy stays declarative.
+      sed -i 's/^honeypot-field =$/honeypot-field = organization/' isso/isso.cfg
+      grep -q '^honeypot-field = organization$' isso/isso.cfg
+    '';
+  });
 in {
 
   sops.secrets."bgt-isso.conf" = {
