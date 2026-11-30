@@ -12,6 +12,7 @@ in {
   sops.secrets."bib-tracker-stuttgart-password" = {};
   sops.secrets."bib-tracker-remseck-password" = {};
   sops.secrets."bib-tracker-bgg-token" = {};
+  sops.secrets."bib-tracker-apprise" = {};
 
   services.bib-tracker = {
     enable = true;
@@ -36,6 +37,15 @@ in {
       enable = true;
       providers = [ "openlibrary" "dnb" "wikidata" "bgg" ];
       apiKeyFiles.bgg = config.sops.secrets."bib-tracker-bgg-token".path;
+    };
+    # Save loans the OPAC itself refuses to extend before they go late. The
+    # /settings card may override these at runtime; this is the floor.
+    renewThresholdDays = 3;
+    notify = {
+      autoRenew = true;
+      # Carries the ntfy topic write token, so it stays out of the store and
+      # reaches the unit as the "apprise" systemd credential.
+      appriseUrlFile = config.sops.secrets."bib-tracker-apprise".path;
     };
   };
 
