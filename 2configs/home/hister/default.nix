@@ -9,8 +9,51 @@ let
   # Geometry selector shared with the x2 server (embeddings.nix) and
   # karakeep; option declared in 3modules/embedding-profile.nix.
   profile = config.makefu.embeddings.profile;
+  # Canonical browser entrypoint: the relayed-HTTPS euer FQDN. hister derives
+  # wsUrl, the CSRF same-host check (config.IsSameHost) and the session
+  # cookie's Secure flag from server.base_url — all single-valued — so both
+  # relayed names are proxied with a rewritten Host/Origin (hermes-webapp.nix
+  # pattern) instead of two base_urls.
+  publicUrl = "https://search.euer.syntax-fehler.de";
+  searchLocations = {
+    "/" = {
+      proxyPass = "http://127.0.0.1:${toString port}";
+      proxyWebsockets = true; # /search upgrades to a WebSocket
+      # the global recommendedProxySettings include would set
+      # `proxy_set_header Host $host;` after our lines and defeat the rewrite
+      recommendedProxySettings = false;
+      # no semicolons inside these comments: nginx joins extraConfig lines and
+      # a `;` mid-comment makes the rest of the line a directive
+      extraConfig = ''
+        proxy_set_header Host search.euer.syntax-fehler.de;
+        proxy_set_header Origin ${publicUrl};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # hister has no trusted-proxy support: base_url (Secure cookie, wsUrl)
+        # is static https, so the rewrite is what makes https correct.
+        proxy_set_header X-Forwarded-Proto https;
+      '';
+    };
+  };
 in
 {
+  imports = [
+    ../../cert-relay/client-euer.nix
+    ../../cert-relay/client-lan.nix
+  ];
+
+  # Relayed HTTPS: 3modules/cert-relay.nix generates search.<domain> vhosts
+  # (onlySSL + the relayed LE wildcard cert pushed from gum).
+  # *.euer.syntax-fehler.de is a public wildcard A/AAAA to omo's euer tunnel
+  # addresses, so search.euer.syntax-fehler.de is euer-members-only;
+  # *.lan.syntax-fehler.de points at omo's LAN lease for LAN clients.
+  makefu.cert-relay.euer.client.nginxVhosts.search = {
+    locations = searchLocations;
+  };
+  makefu.cert-relay.lan.client.nginxVhosts.search = {
+    locations = searchLocations;
+  };
+
   sops.secrets.hister-env = {
     owner = "hister";
     mode = "0400";
@@ -23,11 +66,15 @@ in
     settings = {
       app.log_level = "info";
       server.address = "127.0.0.1:${toString port}";
-      # Public URL behind the nginx vhost. wsUrl and hister's CSRF same-host
-      # check are derived from it; with the loopback default, token-login
-      # POSTs (Origin: http://search.euer) get 403 and the search WebSocket
-      # never authenticates.
-      server.base_url = "http://search.euer";
+      # Public URL behind the nginx vhosts. wsUrl, hister's CSRF same-host
+      # check and the session cookie's Secure flag are derived from it; with
+      # the loopback default, token-login POSTs get 403 and the search
+      # WebSocket never authenticates. Canonical is the euer FQDN; the lan
+      # FQDN and the plain short names are proxied with a rewritten Origin
+      # (searchLocations) so the single-valued same-host check passes.
+      # Browsers must log in over the HTTPS names: the Secure cookie is not
+      # sent on plain http.
+      server.base_url = publicUrl;
       semantic_search = {
         enable = true;
         # Embedding engine shared with karakeep: llama.cpp unit on x2
@@ -73,11 +120,12 @@ in
     };
   };
 
+  # Plain HTTP short names for internal/CLI consumers that don't need TLS
+  # (the karakeep importer, health probes); interactive browser logins need
+  # the HTTPS FQDNs because of the Secure session cookie.
   services.nginx.virtualHosts."search.euer" = {
-    locations."/" = {
-      proxyPass = "http://127.0.0.1:${toString port}";
-      proxyWebsockets = true;
-    };
+    serverAliases = [ "search.lan" ];
+    locations = searchLocations;
   };
 
   # Incremental karakeep seeding (import is idempotent via --skip-existing;

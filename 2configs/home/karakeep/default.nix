@@ -16,13 +16,42 @@ let
   # Embedding geometry selector; server side lives in embeddings.nix, the
   # option in 3modules/embedding-profile.nix (clan var meta.embedding-profile).
   profile = config.makefu.embeddings.profile;
-in
-{
-  services.nginx.virtualHosts."keep.euer" = {
-    locations."/" = {
+  # one proxy body, reused for the plain short-name vhost and both relayed
+  # TLS vhosts
+  keepLocations = {
+    "/" = {
       proxyPass = "http://localhost:${toString port}";
       proxyWebsockets = true;
     };
+  };
+  # canonical browser entrypoint: the relayed-HTTPS euer FQDN. next-auth
+  # derives cookie flags and redirect hosts from NEXTAUTH_URL, so it must be
+  # the https name users actually log in on.
+  publicUrl = "https://keep.euer.syntax-fehler.de";
+in
+{
+  imports = [
+    ../../cert-relay/client-euer.nix
+    ../../cert-relay/client-lan.nix
+  ];
+
+  # Relayed HTTPS: 3modules/cert-relay.nix generates
+  # keep.<domain> vhosts (onlySSL + the relayed LE wildcard cert pushed from
+  # gum). *.euer.syntax-fehler.de is a public wildcard A/AAAA to omo's euer
+  # tunnel addresses, so keep.euer.syntax-fehler.de is euer-members-only;
+  # *.lan.syntax-fehler.de points at omo's LAN lease for LAN clients.
+  makefu.cert-relay.euer.client.nginxVhosts.keep = {
+    locations = keepLocations;
+  };
+  makefu.cert-relay.lan.client.nginxVhosts.keep = {
+    locations = keepLocations;
+  };
+
+  # Plain HTTP short names for wireguard/LAN-only consumers that don't need
+  # TLS (the hister karakeep importer, internal health probes).
+  services.nginx.virtualHosts."keep.euer" = {
+    serverAliases = [ "keep.lan" ];
+    locations = keepLocations;
   };
   networking.firewall.allowedTCPPorts = [ port ];
   systemd.tmpfiles.settings = {
@@ -77,6 +106,13 @@ in
       # TODO: change DATA_DIR but this seems to be tricky
       PORT = toString port;
       ASSET_DIR = asset_dir;
+      # Canonical origin. next-auth (v4) derives the session cookie name and
+      # its Secure flag from NEXTAUTH_URL's scheme, and the signed-asset /
+      # rss / email links are built from it — so it is the relayed-HTTPS euer
+      # FQDN, not the loopback port. API_URL is the internal workers→web
+      # hop; keep it on loopback so indexing never round-trips nginx.
+      NEXTAUTH_URL = publicUrl;
+      API_URL = "http://localhost:${toString port}";
 
       # Same inference engine omp uses (2configs/tools/home-manager/omp.nix
       # provider "p0"): OpenAI-compatible vLLM on inference.p0.contact.
