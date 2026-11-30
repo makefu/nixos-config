@@ -169,6 +169,7 @@
     # ../../2configs/deployment/systemdultras-rss.nix
 
     ../../2configs/deployment/wiki.euer.nix
+    ../../2configs/home/bib-tracker.nix
 
     # ../../2configs/deployment/mdrss-proxy.nix
     # ../../2configs/deployment/book-proxy.nix

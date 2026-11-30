@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794841912,
-        "narHash": "sha256-abD+7FWPR0pUQFRo/Kfu3x9WR719ypwP+diBVRltnKY=",
+        "lastModified": 1796061794,
+        "narHash": "sha256-NA+iksbZ7bSvezMbBG625upkr4CrqDOXCiv7XKkj/fc=",
         "owner": "makefu",
         "repo": "bib-tracker",
-        "rev": "e575abc8b07c689de4272ccc88cf7de637797b2f",
+        "rev": "2948405388ecc620885b25421d4f5be4f075ce88",
         "type": "github"
       },
       "original": {

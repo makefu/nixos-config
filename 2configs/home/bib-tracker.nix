@@ -1,6 +1,11 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, lib, inputs, ... }:
 let
   port = 8099;
+  fqdn = "bibtrack.euer.syntax-fehler.de";
+  # wildcard cert issued on gum by the cert-relay server instance
+  # (2configs/cert-relay/server-euer.nix -> 3modules/cert-relay.nix)
+  certName = "euer-syntax-fehler-wildcard";
+  euer = config.makefu.euer-wg.peers.gum;
 in {
   imports = [ inputs.bib-tracker.nixosModules.default ];
 
@@ -10,7 +15,9 @@ in {
 
   services.bib-tracker = {
     enable = true;
-    openFirewall = true;
+    # nginx proxies from localhost; the UI has no authentication, so the
+    # port stays loopback-only and the firewall untouched.
+    openFirewall = false;
     package = pkgs.bib-tracker;
     inherit port;
     accounts = {
@@ -32,9 +39,27 @@ in {
     };
   };
 
-  # The UI has no authentication, so it stays reachable on the LAN only.
-  services.nginx.virtualHosts."bib-tracker" = {
-    serverAliases = [ "bib.lan" "bibtracker.euer" "bibtracker.lan" ];
+  # nginx reads the acme-owned wildcard cert directly on gum (the issuing
+  # host), so no cert-relay client is involved here.
+  security.acme.certs.${certName}.group = lib.mkDefault "nginx";
+  users.users.nginx.extraGroups = [ "acme" ];
+
+  # VPN-only: bind to gum's euer tunnel addresses only (public internet
+  # cannot route to them) and serve the LE wildcard cert — no HTTP listener,
+  # so no enableACME. Mirrors 2configs/deployment/rss/rss.euer.syntax-fehler.de.nix.
+  services.nginx.virtualHosts."${fqdn}" = {
+    onlySSL = true;
+    useACMEHost = certName;
+    listen = [
+      { addr = euer.ipv4; port = 443; ssl = true; }
+      { addr = "[${euer.ula}]"; port = 443; ssl = true; }
+    ];
     locations."/".proxyPass = "http://localhost:${toString port}";
+  };
+
+  # nginx binds the euer addresses at startup; wait for the tunnel interface
+  systemd.services.nginx = {
+    after = [ "sys-subsystem-net-devices-euer.device" ];
+    requires = [ "sys-subsystem-net-devices-euer.device" ];
   };
 }
