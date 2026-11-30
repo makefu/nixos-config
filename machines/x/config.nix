@@ -275,6 +275,8 @@
     "vboxnet0"
     "enp0s25"
   ];
+  # rk3399 rig: kiosk-page http.server on 192.168.9.1:8080 (enp0s31f6)
+  networking.firewall.interfaces.enp0s31f6.allowedTCPPorts = [ 8080 ];
 
   #krebs.tinc.retiolum.connectTo = lib.mkForce [ "gum" ];
   #krebs.tinc.retiolum.extraConfig = "AutoConnect = no";
