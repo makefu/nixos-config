@@ -10,6 +10,7 @@
   libglvnd,
   mesa,
   udev,
+  dbus,
 }:
 
 rustPlatform.buildRustPackage {
@@ -43,6 +44,10 @@ rustPlatform.buildRustPackage {
   # libEGL_mesa.so on the path without its libEGL.so.1 front-end, and glutin
   # then finds no config and the window never opens. The vendor libraries
   # (nvidia/mesa) are picked up from /run/opengl-driver by glvnd itself.
+  # rfd's xdg-desktop-portal backend dlopen()s libdbus-1.so.3 at runtime (it is
+  # not linked in), so dbus's lib dir has to be on LD_LIBRARY_PATH too; without
+  # it the portal path silently fails ("libdbus-1.so not found") and the zenity
+  # fallback spawns nothing, so "Choose firmware" does nothing.
   # The udev rules for the download-mode disk, the desktop entry, the icon
   # and the man page ship in the source tree.
   postInstall = ''
@@ -55,6 +60,7 @@ rustPlatform.buildRustPackage {
           libxkbcommon
           libx11
           udev
+          dbus
         ]
       }"
     install -Dm644 linux/package/io.github.jvitkauskas.m-flasher.desktop \
