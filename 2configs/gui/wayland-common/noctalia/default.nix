@@ -16,6 +16,27 @@ in
       enable = true;
       package = pkg;
       settings = {
+        # Idle actions. hypridle is gone from this host: 2configs/gui/wayland-common/
+        # hyprlock.nix (the only importer of autolock.nix, whose listeners did
+        # 900s lock / 930s dpms-off / 1800s systemctl suspend) got commented out in
+        # f4ed977e when Mod-L moved to `noctalia msg session lock`, so nothing
+        # triggered standby anymore. These timers replace hypridle 1:1; noctalia
+        # watches ext-idle-notify itself and honors screensaver/logind idle inhibits.
+        idle = {
+          pre_action_fade_seconds = 2.0;
+          behavior_order = [ "lock" "screen-off" "lock-and-suspend" ];
+          behavior = {
+            lock = { enabled = true; timeout = 900; action = "lock"; };
+            screen-off = { enabled = true; timeout = 930; action = "screen_off"; };
+            # Locks via the noctalia lockscreen, then `systemctl suspend` once the
+            # lock is engaged (same as fn-4 / PrepareForSleep lock-before-suspend).
+            lock-and-suspend = {
+              enabled = true;
+              timeout = 1800;
+              action = "lock_and_suspend";
+            };
+          };
+        };
         plugins = {
           # Local plugin dir (xdg.dataDir)/noctalia/plugins, installed by
           # the nostr-chat.nix / ibm-fan.nix snippets.
