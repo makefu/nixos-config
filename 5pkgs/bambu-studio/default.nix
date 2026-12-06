@@ -4,12 +4,12 @@ pkgs.appimageTools.wrapType2 rec
 {
     name = "BambuStudio";
     pname = "bambu-studio";
-    version = "02.03.00.70";
-    ubuntu_version = "24.04_PR-8184";
+    version = "02.09.02.62";
+    build_id = "20261124164959";
     
     src = pkgs.fetchurl {
-      url = "https://github.com/bambulab/BambuStudio/releases/download/v${version}/Bambu_Studio_ubuntu-${ubuntu_version}.AppImage";
-      sha256 = "sha256:60ef861e204e7d6da518619bd7b7c5ab2ae2a1bd9a5fb79d10b7c4495f73b172";
+      url = "https://github.com/bambulab/BambuStudio/releases/download/v${version}/BambuStudio_ubu24-v${version}-${build_id}.AppImage";
+      sha256 = "sha256:01a9d25179df6495ecb3d402628232b31a10cff1f8991f052988383adf680eea";
     };
   
     profile = ''
