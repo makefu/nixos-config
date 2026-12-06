@@ -177,6 +177,7 @@
     # ../../2configs/home/bibchecker.nix
     ../../2configs/home/rate-everything.nix
     ../../2configs/home/goprocopy.nix
+    ../../2configs/home/patternbuffer.nix
 
     # clevis/tang setup
     # ../../2configs/home/tang.nix

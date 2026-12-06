@@ -169,6 +169,14 @@
     hermes-agent.url = "github:NousResearch/hermes-agent";
     #opencrow.inputs.nixpkgs.follows = "nixpkgs";
 
+    # patternbuffer (pfleidi/patternbuffer#264): YouTube subscription
+    # downloader with NixOS module. SSH URL + PR branch until the flake/module
+    # PR merges into main; switch back to github:... patternbuffer then.
+    patternbuffer = {
+      url = "git+ssh://git@github.com/pfleidi/patternbuffer?ref=nix-flake-module";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     freshrss-extensions = {
       url = "github:makefu/freshrss-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
