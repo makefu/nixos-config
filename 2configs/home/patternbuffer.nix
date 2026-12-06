@@ -10,9 +10,18 @@ let
   # common parent that is created with mkdir -p in one shot: on mergerfs
   # that lands the whole tree on a single branch.
   storage = "/media/cryptX/youtube/archiva";
+  pbLocations = {
+    "/" = {
+      proxyPass = "http://localhost:${toString port}";
+      proxyWebsockets = true;
+    };
+  };
 in
 {
-  imports = [ inputs.patternbuffer.nixosModules.patternbuffer ];
+  imports = [
+    inputs.patternbuffer.nixosModules.patternbuffer
+    ../cert-relay/client-lan.nix
+  ];
 
   services.patternbuffer = {
     enable = true;
@@ -48,11 +57,18 @@ in
     ''}";
   };
 
+  # Relayed HTTPS: 3modules/cert-relay.nix generates
+  # pb.lan.syntax-fehler.de (onlySSL + the relayed LE *.lan wildcard cert
+  # pushed from gum); *.lan.syntax-fehler.de is a public wildcard A record at
+  # omo's LAN lease, so no zone edit is needed.
+  makefu.cert-relay.lan.client.nginxVhosts.pb = {
+    locations = pbLocations;
+  };
+
+  # Plain HTTP short name for LAN clients without cert pinning concerns.
   services.nginx.virtualHosts."patternbuffer" = {
     serverAliases = [ "pb.lan" ];
-    locations."/" = {
-      proxyPass = "http://localhost:${toString port}";
-    };
+    locations = pbLocations;
   };
 
   # yt-dlp cookie jar for authenticated downloads / Watch Later:
