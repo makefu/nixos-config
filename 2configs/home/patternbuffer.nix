@@ -20,6 +20,7 @@ in
 {
   imports = [
     inputs.patternbuffer.nixosModules.patternbuffer
+    ../cert-relay/client-euer.nix
     ../cert-relay/client-lan.nix
   ];
 
@@ -57,11 +58,15 @@ in
     ''}";
   };
 
-  # Relayed HTTPS: 3modules/cert-relay.nix generates
-  # pb.lan.syntax-fehler.de (onlySSL + the relayed LE *.lan wildcard cert
-  # pushed from gum); *.lan.syntax-fehler.de is a public wildcard A record at
-  # omo's LAN lease, so no zone edit is needed.
+  # Relayed HTTPS: 3modules/cert-relay.nix generates pb.<domain> vhosts
+  # (onlySSL + the relayed LE wildcard certs pushed from gum).
+  # *.lan.syntax-fehler.de is a public wildcard A record at omo's LAN lease;
+  # *.euer.syntax-fehler.de is a public wildcard A/AAAA at omo's euer tunnel
+  # addresses, so pb.euer is euer-members-only. Neither needs a zone edit.
   makefu.cert-relay.lan.client.nginxVhosts.pb = {
+    locations = pbLocations;
+  };
+  makefu.cert-relay.euer.client.nginxVhosts.pb = {
     locations = pbLocations;
   };
 
