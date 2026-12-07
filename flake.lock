@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796169403,
-        "narHash": "sha256-MkwsDGl6fVe2Gd88uO5gDjJZo6cxAoabetb0ylYtc0s=",
+        "lastModified": 1796639692,
+        "narHash": "sha256-9pDvB7+WbfGGBJ/aL7rpURENAXmloPphq7ZEYwunIh4=",
         "owner": "makefu",
         "repo": "bib-tracker",
-        "rev": "686515fe82a51f1702666f1f27b3612da18f1104",
+        "rev": "e2791950aac5ec7c3ae9a9cf13c517052264421c",
         "type": "github"
       },
       "original": {
@@ -777,16 +777,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794839319,
-        "narHash": "sha256-zG6qkgAmEACXvW5zUDx5Ki8A7lBh0UuNfs4Cn9r2rwg=",
+        "lastModified": 1796638083,
+        "narHash": "sha256-KOWpc4lDpis8rlNXX5jo9fopxuq2i5/BS+7ACdW66Do=",
         "owner": "makefu",
         "repo": "ha_stadtbibliothek",
-        "rev": "446f6a8774df208478aa34e727bb840fc17bd6f3",
+        "rev": "4d4e1a33657b40a8dea57dfff45ed8ce74802fc2",
         "type": "github"
       },
       "original": {
         "owner": "makefu",
-        "ref": "v1.4.3",
+        "ref": "v1.4.6",
         "repo": "ha_stadtbibliothek",
         "type": "github"
       }
@@ -798,11 +798,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794839319,
-        "narHash": "sha256-zG6qkgAmEACXvW5zUDx5Ki8A7lBh0UuNfs4Cn9r2rwg=",
+        "lastModified": 1796638083,
+        "narHash": "sha256-KOWpc4lDpis8rlNXX5jo9fopxuq2i5/BS+7ACdW66Do=",
         "owner": "makefu",
         "repo": "ha_stadtbibliothek",
-        "rev": "446f6a8774df208478aa34e727bb840fc17bd6f3",
+        "rev": "4d4e1a33657b40a8dea57dfff45ed8ce74802fc2",
         "type": "github"
       },
       "original": {
