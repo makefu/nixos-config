@@ -1785,11 +1785,11 @@
         "utils": "utils_2"
       },
       "locked": {
-        "lastModified": 1795810068,
-        "narHash": "sha256-hn7xa/Q4ER4nkyzVpzRtiSAXl06HNSCq7ydeZtGBVbg=",
+        "lastModified": 1797539722,
+        "narHash": "sha256-oL7EXHqBulBzuxqGBk+mGcQZgTMBBK3zYW1PmC37BZQ=",
         "ref": "refs/heads/main",
-        "rev": "267a1e47225b9c910998fa2d48020689166742a0",
-        "revCount": 46,
+        "rev": "f90bc303d97b6fc164c1df82c290163ce7f8a96d",
+        "revCount": 47,
         "type": "git",
         "url": "https://cgit.euer.krebsco.de/makefu/podfetch.git"
       },
