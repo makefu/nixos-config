@@ -113,5 +113,5 @@ loopback because it runs `--network=host`) and fronts it with nginx:
   stored per visited host — one login on LAN, one on euer.
 - Settings changes restart the container: the snippet adds a
   `restartTriggers` hashing `services.hermes-agent.settings`
-  (open-webui.nix covers only environment/environmentFiles, and the
-  gateway reads `webapp:` only at process start).
+  (no other module touches the settings, and the gateway reads `webapp:`
+  only at process start).
