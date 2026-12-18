@@ -114,12 +114,14 @@ pkgs: pyfinal: pyprev: {
       llama-cpp-python
     ];
     pythonRemoveDeps = [ "resemble-perth" ];
-    # nixpkgs ships newer numpy/transformers/librosa than the wheel's pins
-    # (librosa went 0.11 → 1.0 in 2026-09; API compatible for neutts' usage).
+    # nixpkgs ships newer numpy/transformers/librosa/soundfile than the wheel's
+    # pins (librosa went 0.11 → 1.0 in 2026-09; API compatible for neutts'
+    # usage).
     pythonRelaxDeps = [
       "numpy"
       "transformers"
       "librosa"
+      "soundfile"
     ];
     dontStrip = true;
     pythonImportsCheck = [

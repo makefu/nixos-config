@@ -37,6 +37,8 @@ pkgs'.testers.runNixOSTest {
 
     # load backbone from the local GGUF instead of the HF repo id
     services.neutts.backboneRepo = "${gguf}";
+    # no sops-nix on the test node; the model is baked in, no token needed
+    services.neutts.hfTokenSecret = null;
     # a declaratively cloned voice, exercised by the test
     services.neutts.voices.custom = {
       audio = refWav;
