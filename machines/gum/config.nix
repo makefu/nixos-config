@@ -26,6 +26,7 @@
     ../../2configs/nix-community/supervision.nix
     ../../2configs/home-manager
     ../../2configs/home-manager/cli.nix
+    ../../2configs/nix/github-token.nix
     # ../../2configs/stats/client.nix
     ../../2configs/share
     ../../2configs/share/hetzner-client.nix

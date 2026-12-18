@@ -17,6 +17,7 @@
       # users
       ../../2configs/home-manager
       ../../2configs/home-manager/cli.nix
+      ../../2configs/nix/github-token.nix
 
 
       # Security

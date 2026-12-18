@@ -54,6 +54,7 @@
     ../../2configs/zsh
     ../../2configs/home-manager
     ../../2configs/home-manager/cli.nix
+    ../../2configs/nix/github-token.nix
     ../../2configs/editor/neovim
     # ../../2configs/storj/client.nix
 
@@ -178,6 +179,9 @@
     ../../2configs/home/rate-everything.nix
     ../../2configs/home/goprocopy.nix
     ../../2configs/home/patternbuffer.nix
+
+ # German TTS server (Wyoming protocol) for Home Assistant
+ ../../2configs/tts/neutts.nix
 
     # clevis/tang setup
     # ../../2configs/home/tang.nix

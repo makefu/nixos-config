@@ -26,6 +26,7 @@
       ../../2configs/home-manager
       ../../2configs/home-manager/desktop.nix
       ../../2configs/home-manager/cli.nix
+      ../../2configs/nix/github-token.nix
 
       # still broken
       # ../../2configs/tinc/retiolum.nix
