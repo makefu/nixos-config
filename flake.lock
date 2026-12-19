@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796639692,
-        "narHash": "sha256-9pDvB7+WbfGGBJ/aL7rpURENAXmloPphq7ZEYwunIh4=",
+        "lastModified": 1797687186,
+        "narHash": "sha256-qF3VaqDGR3AOEOdu+9Rb7V5lBmmEb8s9ILKW1nqV1Aw=",
         "owner": "makefu",
         "repo": "bib-tracker",
-        "rev": "e2791950aac5ec7c3ae9a9cf13c517052264421c",
+        "rev": "0026f30dcd836d35a8de0698ad9c4c1574c5db19",
         "type": "github"
       },
       "original": {
@@ -1271,9 +1271,7 @@
       "inputs": {
         "bun2nix": "bun2nix",
         "flake-parts": "flake-parts_4",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs_7",
         "systems": "systems_6"
       },
       "locked": {
@@ -1614,6 +1612,22 @@
       }
     },
     "nixpkgs_7": {
+      "locked": {
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_8": {
       "locked": {
         "lastModified": 1795234589,
         "narHash": "sha256-pAEASBc6wof0S58XcSEdZoQ2iFQDkCnZwH+wFLrkd1Q=",
@@ -1957,7 +1971,7 @@
         "nix-ld": "nix-ld",
         "nix-writers": "nix-writers",
         "nixos-hardware": "nixos-hardware",
-        "nixpkgs": "nixpkgs_7",
+        "nixpkgs": "nixpkgs_8",
         "nixvim": "nixvim",
         "noctalia-plugins": "noctalia-plugins",
         "noctalia-shell": "noctalia-shell",
