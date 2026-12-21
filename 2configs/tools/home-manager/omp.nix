@@ -11,7 +11,7 @@ let
   # and is read at startup by the `!cat` value syntax (omp runs `!`-prefixed
   # apiKeys as a shell command, like pi's `!cat` in models.json).
   p0BaseUrl = "https://inference.p0.contact/v1";
-  p0Model = "Qwen3.8-27B-FP8";
+  p0Model = "qwen";
   p0KeyFile =
     if osConfig != null
     then osConfig.sops.secrets.x-p0-inference-api-key.path
@@ -46,7 +46,8 @@ in
     # carries the thinking level as a `:high` suffix; pi split it into
     # defaultProvider/defaultModel/defaultThinkingLevel.
     settings = {
-      modelRoles.default = "p0/${p0Model}:high";
+      #modelRoles.default = "p0/${p0Model}:high";
+      modelRoles.default = "jack/${p0Model}:medium";
       startup = {
         quiet = true;
         checkUpdate = false;
@@ -89,26 +90,28 @@ in
       apiKey = "!cat ${p0KeyFile}";
       models = [{
         id = p0Model;
-        name = "Qwen 3.8 (27B, p0)";
+        name = "Qwen (p0)";
         reasoning = true;
         # The endpoint advertises no modality; without this omp refuses images.
         input = [ "text" "image" ];
-        contextWindow = 262144;
+        # contextWindow = 262144;
         cost = qwenCost;
         compat = qwenCompat;
       }];
     };
     providers.jack = {
       # vLLM serves on :8000; the bare host (port 80) has nothing bound.
-      baseUrl = "http://jack.r:8000/v1";
+      #baseUrl = "http://jack.r:8000/v1";
+      baseUrl = "http://ai.r:4000/v1";
       api = "openai-completions";
       apiKey = "dummy";
       models = [{
-        id = "qwen3.8-27b";
-        name = "Qwen 3.8 (27B, jack)";
+        id = "qwen";
+        name = "Qwen (jack)";
         reasoning = true;
         input = [ "text" "image" ];
-        contextWindow = 262144;
+        #contextWindow = 262144;
+        contextWindow = 1048576;
         cost = qwenCost;
         compat = qwenCompat;
       }];

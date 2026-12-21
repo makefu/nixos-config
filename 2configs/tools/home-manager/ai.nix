@@ -33,21 +33,6 @@ in
 
     #home.file.".config/workmux/config.yaml".source = ./.config/workmux/config.yaml;
 
-    home.file.".config/opencode/opencode.json".text = builtins.toJSON {
-      "$schema" = "https://opencode.ai/config.json";
-      # first use, so the model list is declared here instead of discovered.
-      provider.p0 = {
-        npm = "@ai-sdk/openai-compatible";
-        name = "p0 inference";
-        options = {
-          baseURL = p0BaseUrl;
-          apiKey = "{file:${p0KeyFile}}";
-        };
-        models.${p0Model}.name = "Qwen 3.8 (27B, p0)";
-      };
-      model = "p0/${p0Model}";
-    };
-
     # pi reads ~/.pi/agent/models.json and never writes it, so a nix store
     # symlink is safe here (settings.json below is not — pi rewrites it).
     home.file.".pi/agent/models.json".text = builtins.toJSON {
@@ -80,9 +65,9 @@ in
         api = "openai-completions";
         apiKey = "dummy";
         models = [{
-          id = "qwen3.8-27b";
-          contextWindow = 262144;
-          name = "Qwen 3.8 (27B, jack)";
+          id = "qwen";
+          # contextWindow = 262144;
+          name = "Qwen";
           reasoning = true;
           input = [ "text" "image" ];
           compat = {
@@ -130,6 +115,7 @@ in
       # ld.bfd 2.46 '.eh_frame_hdr refers to overlapping FDEs'. Root pkgs
       # carries the same version and substitutes.
       pkgs.herdr
+      herdr-app
 
       pkgs.ha-mcp
       #pkgs.claude-monitor

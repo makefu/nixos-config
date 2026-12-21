@@ -33,7 +33,6 @@
     tincr = {
       url = "github:Mic92/tincr";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt-nix";
     };
     kartei.url = "github:krebs/kartei";
     kartei.inputs.tincr.follows = "tincr";
@@ -119,8 +118,7 @@
 
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt-nix";
+      #inputs.nixpkgs.follows = "nixpkgs";
     };
     mics-skills = {
       url = "github:Mic92/mics-skills";
