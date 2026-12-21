@@ -15,6 +15,7 @@
     # do not build in tmpfs
     { systemd.services.nix-daemon.environment.TMPDIR = "/var/tmp"; }
 
+    ../../2configs/nix/numtide.nix
     ../../2configs/performance/nix-performance.nix
     ../../2configs/performance/scx.nix
     ../../2configs/networking/nm-profiles/congress.nix
