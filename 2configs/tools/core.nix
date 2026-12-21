@@ -6,6 +6,7 @@
 {
   imports = [
     ./htop.nix
+    ./tmux.nix
   ];
   environment.systemPackages = with pkgs; [
     ( pkgs.writeScriptBin "unknow" ''#!/bin/sh
