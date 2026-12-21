@@ -136,7 +136,7 @@ in {
 
       binds {
           // awesome-wm-like keybindings
-          Mod+Return { spawn "kitty"; }
+          Mod+Return { spawn "ghostty"; }
           Mod+Shift+C { close-window; }
           Mod+F { fullscreen-window; }
           Mod+M { maximize-window-to-edges; }

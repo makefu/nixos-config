@@ -14,7 +14,7 @@ in
       # may set the terminal clipboard, applications (tmux copy-mode, vim)
       # may not. "on" lets copy-mode push its selection to the terminal
       # clipboard via OSC 52, which is what bridges the remote tmux copy to
-      # the local kitty/Wayland clipboard.
+      # the local ghostty/Wayland clipboard.
       extraConfig = ''
         set -g set-clipboard on
         # Mouse selection: release of button 1 copies the selection and

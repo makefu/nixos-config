@@ -5,7 +5,7 @@ let
   inherit (lib.generators) mkLuaInline;
 
   mainMod = "SUPER";
-  terminal = "kitty";
+  terminal = "ghostty";
   fileManager = "dolphin";
   # v5 renamed the binary to `noctalia` and replaced the ipc subcommand
   # with `msg`; the launcher is a panel now, so toggling goes through
