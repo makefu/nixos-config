@@ -1,6 +1,7 @@
 { pkgs, inputs, lib, osConfig ? null, ... }:
 let
   aiTools = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  herdrEternal = inputs.herdr-eternal.packages.${pkgs.stdenv.hostPlatform.system};
   micsSkillsPkgs = inputs.mics-skills.packages.${pkgs.stdenv.hostPlatform.system};
 
   p0BaseUrl = "https://inference.p0.contact/v1";
@@ -9,12 +10,52 @@ let
     if osConfig != null
     then osConfig.sops.secrets.x-p0-inference-api-key.path
     else "/run/secrets/x-p0-inference-api-key";
+
+  # herdr-app's shipped layouts and mods are read-only and clones never get
+  # upstream updates, so derive the personal variants from the packaged
+  # source instead: a tab bar that labels unnamed tabs with their program
+  # (tmux's automatic-rename). The layout using them is vendored in
+  # ./herdr-app/layouts/mic92.json.
+  herdrAppSrc = aiTools.herdr-app.src;
+  # Patches disabled for now (upstream llm-agents packages unpatched):
+  #   herdr-core-xtversion.patch  — zsh XTVERSION tmux auto-start skip
+  #   herdr-app-block-selection.patch — copy-mode ctrl-v rectangular select
+  #   herdr-remote-ssh-command.patch — remote.ssh_command for herdr-eternal-ssh
+  # herdrApp = (aiTools.herdr-app.override { herdr-core = herdrCore; }).overrideAttrs …
+  herdrTabs = pkgs.runCommand "herdr-app-tabs-auto" { } ''
+    cp -r ${herdrAppSrc}/defaults/mods/tabs $out
+    chmod -R u+w $out
+    substituteInPlace $out/main.js --replace-fail \
+      'const name = label(c, lead);' \
+      'const name = c.named ? label(c, lead) : `''${c.index} ''${label(c, lead)}`;'
+  '';
+  # The agents list without program icons: every row is pi anyway.
+  # herdr-app keeps per-machine state (zoom, layout options) in its settings,
+  # so the live file is a merge instead of a symlink into this repo.
+  herdrAppSettings = pkgs.writeShellScript "herdr-app-settings" ''
+    live=''${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app/settings.json
+    if [ -e "$live" ]; then
+      ${lib.getExe pkgs.jq} -s '.[0] * .[1]' "$live" ${./herdr-app-settings.json} > "$live.new"
+      mv "$live.new" "$live"
+    else
+      # -L: a dangling symlink into the repo would be written through
+      [ ! -L "$live" ] || rm "$live"
+      install -Dm644 ${./herdr-app-settings.json} "$live"
+    fi
+  '';
+  herdrAgents = pkgs.runCommand "herdr-app-agents-plain" { } ''
+    cp -r ${herdrAppSrc}/defaults/mods/agents $out
+    chmod -R u+w $out
+    substituteInPlace $out/main.js --replace-fail \
+      'if (!p?.icon) return null;' 'return null;'
+  '';
 in
 {
 
     imports = [
       inputs.mics-skills.homeModules.default
       ./omp.nix
+      ./herdr-app.nix
     ];
 
     # Default prompt: mirror the Claude Code CLAUDE.md ruleset into pi and
@@ -105,19 +146,63 @@ in
         "queue"
       ];
     };
-    home.packages= with aiTools;[
-      #claude-code
-      #ccstatusline
-      pi
-      orca
-      # root nixpkgs' herdr: the llm-agents pin builds against its own
-      # nixpkgs (no cache entry for this channel) and its link dies with
-      # ld.bfd 2.46 '.eh_frame_hdr refers to overlapping FDEs'. Root pkgs
-      # carries the same version and substitutes.
-      pkgs.herdr
-      herdr-app
-
+    home.packages = [
+      aiTools.pi
+      aiTools.orca
+      aiTools.herdr-app
+      aiTools.herdr-core
+      aiTools.herdr
+      herdrEternal.herdr-eternal
+      pkgs.zoxide   # sesh mod: `zoxide query --list`
       pkgs.ha-mcp
-      #pkgs.claude-monitor
     ];
+
+    # Stub that points agents at `hc --skill` / `herdr-app --skill`, which
+    # always match the installed versions.
+    # Copied out so the 90MB source tree stays out of the profile closure.
+    home.file.".claude/skills/herdr-core".source = pkgs.runCommand "herdr-core-skill" { } ''
+      cp -r ${aiTools.herdr-core.src}/skills/herdr-core $out
+    '';
+
+    home.activation.herdrAppSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${herdrAppSettings}
+    '';
+
+    # recursive: the app writes jsconfig.json and .d.ts files next to each mod.
+    xdg.configFile."herdr-app/mods/tabs-auto" = {
+      source = herdrTabs;
+      recursive = true;
+    };
+    xdg.configFile."herdr-app/mods/agents-plain" = {
+      source = herdrAgents;
+      recursive = true;
+    };
+
+    # herdr --remote transport: herdr-eternal-ssh resolves targets from
+    # ~/.config/herdr-eternal/config.toml. The remote.ssh_command key only
+    # exists on the patched herdr (herdr-remote-ssh-command.patch); plain
+    # upstream herdr uses ssh, so the transport is dormant until the patch
+    # is re-enabled.
+    xdg.configFile."herdr/config.toml".text = ''
+      [remote]
+      ssh_command = "herdr-eternal-ssh"
+      manage_ssh_config = false
+    '';
+
+    # Targets: omo and gum each run a herdr-eternal-server (see
+    # 2configs/tools/herdr-eternal.nix).
+    # Token: same value as the clan secret herdr-eternal-token on gum +
+    # omo (server side reads it via tokenFile); the client has no
+    # tokenFile option, so the literal is inlined here — store-visible,
+    # accepted for a single-user mesh token. Keep in sync with the
+    # secret.
+    xdg.configFile."herdr-eternal/config.toml".text = ''
+      [targets.omo]
+      url = "ws://omo.i:7433/herdr-eternal"
+      token = "b532b55dc9b76093f5efc904bd17d60e6918446ce8b99045ce241523cf67acd5"
+
+      [targets.gum]
+      url = "ws://gum.i:7433/herdr-eternal"
+      token = "b532b55dc9b76093f5efc904bd17d60e6918446ce8b99045ce241523cf67acd5"
+    '';
 }

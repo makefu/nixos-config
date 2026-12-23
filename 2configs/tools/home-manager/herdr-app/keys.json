@@ -1,0 +1,21 @@
+{
+  "global": {
+    "ctrl-=": "app.zoom_in",
+    "ctrl-+": "app.zoom_in",
+    "ctrl--": "app.zoom_out",
+    "ctrl-0": "app.zoom_reset",
+    "ctrl-space": "mod.open:tmux-prefix"
+  },
+  "terminal": {
+    "ctrl-shift-c": "terminal.copy",
+    "ctrl-shift-v": "terminal.paste",
+    "ctrl-shift-f": "terminal.search",
+    "ctrl-v": "terminal.paste_image",
+    "ctrl-insert": "terminal.copy",
+    "shift-insert": "terminal.paste",
+    "ctrl-space": "mod.open:tmux-prefix"
+  },
+  "mod:tmux-prefix": {
+    "ctrl-space": "tmux-prefix.send-prefix"
+  }
+}

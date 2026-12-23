@@ -47,7 +47,8 @@ in
     # defaultProvider/defaultModel/defaultThinkingLevel.
     settings = {
       #modelRoles.default = "p0/${p0Model}:high";
-      modelRoles.default = "jack/${p0Model}:medium";
+      #modelRoles.default = "jack/${p0Model}:medium";
+      modelRoles.default = "ai.r/${p0Model}:xhigh";
       startup = {
         quiet = true;
         checkUpdate = false;
@@ -99,7 +100,7 @@ in
         compat = qwenCompat;
       }];
     };
-    providers.jack = {
+    providers."ai.r" = {
       # vLLM serves on :8000; the bare host (port 80) has nothing bound.
       #baseUrl = "http://jack.r:8000/v1";
       baseUrl = "http://ai.r:4000/v1";
@@ -107,11 +108,12 @@ in
       apiKey = "dummy";
       models = [{
         id = "qwen";
-        name = "Qwen (jack)";
+        name = "Qwen (ai.r)";
         reasoning = true;
         input = [ "text" "image" ];
         #contextWindow = 262144;
-        contextWindow = 1048576;
+        #contextWindow = 1048576;
+        contextWindow =  400000; # lower if talking to p0 via ai.r
         cost = qwenCost;
         compat = qwenCompat;
       }];

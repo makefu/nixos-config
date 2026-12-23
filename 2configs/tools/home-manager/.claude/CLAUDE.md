@@ -12,7 +12,6 @@ Commit messages, code, and comments use normal English.
 
 -  Follow XDG desktop standards when writing code
 -  IMPORTANT: NEVER search or grep files in global dirs ( e.g. DO NOT `find / -name file` or `grep -r value "$HOME"` or `fd /nix/store` ).
-   Use `nix eval` or similar techniques instead to find the explicit paths and files.
 
 ## Nix-specific
 
@@ -26,13 +25,13 @@ Commit messages, code, and comments use normal English.
 - `env | rg /nix/store`, `$NIX_CFLAGS_COMPILE`, `$PKG_CONFIG_PATH`,
 - Use `nix-locate` to find packages by path. i.e. `nix-locate bin/ip`
 - Use `nix run` to execute applications that are not installed.
-- Use `nix eval` instead of `nix flake show` to look up attributes in a flake.
 - Generate/Update patch files for packages:
   - git clone
   - Optional: apply existing patch
   - Apply edits
   - Use git format-patch for a new patch
 - `nix flake check` runs too slow. instead build individual tests. only use for final gate.
+- prefer cloning input repos into temporary folder and read files from there for plans and investigations, do not use `nix eval` to read single files (`nix eval` is very slow)
 
 ## Code Quality & Testing
 
@@ -58,7 +57,23 @@ Commit messages, code, and comments use normal English.
 
 ## Running programs
 
-- CRITICAL: ALWAYS use the `/queue` skill for ANY command that might take longer than 10 seconds (`nix build`, merge-when-green, test runs, `make`, `ninja`, `cargo`) to avoid tool timeouts.
+- CRITICAL: ALWAYS use the `herdr-core` skill (`hc run --bg`, `hc wait`)
+  for ANY command that might take longer than 10 seconds (`nix build`,
+  merge-when-green, test runs, `make`, `ninja`, `cargo`) to avoid tool
+  timeouts.
+
+## Herdr
+
+- herdr-app (window app) + herdr-core (`hc`) on host `x`; omo and gum
+  are remote herdr servers.
+- Attach to a remote: `herdr --remote omo` / `herdr --remote gum`
+  (transport: herdr-eternal-ssh, targets in
+  ~/.config/herdr-eternal/config.toml).
+- Long commands inside agents: `hc run --bg` + `hc wait` (skill
+  `herdr-core`, installed at ~/.claude/skills/herdr-core).
+- herdr-app mods/layouts/theme live in
+  2configs/tools/home-manager/herdr-app/ (vendored from
+  Mic92/dotfiles); tabs-auto and agents-plain are derived variants.
 
 ## Search
 

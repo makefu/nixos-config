@@ -126,12 +126,6 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
-    # herdr-eternal: roaming-friendly transport for `herdr --remote`
-    # (WebSocket/QUIC instead of ssh). Ships the NixOS module for the daemon
-    # (nix/module.nix); gum + omo run the server, clients connect with
-    # herdr-eternal-ssh. Own crane/herdr pins, so no follows.
-    herdr-eternal.url = "github:Mic92/herdr-eternal-server";
-
     # OMP (can1357/oh-my-pi): pi fork with its own native config tree
     # (~/.omp/agent). Ships a home-manager module (programs.omp) that writes a
     # writable config.yml; we keep the rest of the pi config tree mirrored next
@@ -200,6 +194,18 @@
       url = "github:makefu/isso/guard-honeypot-field";
       flake = false;
     };
+
+    # Roaming transport for `herdr --remote` (QUIC/WebSocket instead of
+    # ssh): server on gum + omo, client + patched herdr on x.
+    herdr-eternal = {
+      url = "github:Mic92/herdr-eternal";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.crane.follows = "crane";
+      # Only needed for herdr-eternal's own integration tests.
+      inputs.herdr.follows = "";
+    };
+
+    crane = { url = "github:ipetkov/crane"; };
 
     # audio.cpp: pure-C++ ggml audio inference engine. Consumed as a flake
     # input; 5pkgs/audio-cpp overrides its package with vulkanSupport.

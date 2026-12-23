@@ -389,25 +389,6 @@ cert-relay server (`dnsProvider = "netcup"` legacy, secret
 `*.euer` wildcard pointing at omo and the explicit `rss.euer` /
 `euer` records pointing at gum's euer/public addresses.
 
-## Build / eval recipes
-
-```sh
-# validate the whole host evaluates
-nix eval .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath
-
-# build a leaf derivation to validate it (e.g. radicle config validator)
-nix build .#nixosConfigurations.<host>.config.containers.<x>.config.services.<svc>.<attr>
-
-# look up any attribute under the host config
-nix eval --json .#nixosConfigurations.<host>.config.<dotted.path>
-
-# inspect a failed build
-nix log /nix/store/<…>.drv | grep -i error
-
-# checks (all hosts toplevel build)
-nix flake check
-```
-
 ## Conventions for editing this repo
 
 - Track newly created `.nix` files before evaluating: `git add -AN
