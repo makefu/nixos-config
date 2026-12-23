@@ -71,6 +71,8 @@
     #../../2configs/nix-ld.nix
     ../../2configs/tools/core.nix
     ../../2configs/tools/dev.nix
+    ../../2configs/tools/agent.nix
+    ../../2configs/tools/herdr-eternal.nix
     ../../2configs/tools/desktop.nix
     ../../2configs/tools/mobility.nix
     ../../2configs/tools/consoles.nix
@@ -91,7 +93,7 @@
     ../../2configs/wireguard/wiregrill-client.nix
     ../../2configs/wireguard/euer/client.nix
 
-    ../../2configs/ipfs/omo-container.nix
+    # ../../2configs/ipfs/omo-container.nix
 
     # radicle-node 1.10.3 is marked insecure upstream (private repos are
     # unauthenticated), which hard-fails the eval; off until updated or permitted.
@@ -150,8 +152,8 @@
 
     ../../2configs/home/llm/agent.nix
     ../../2configs/home/llm/hermes-webapp.nix
-    ../../2configs/home/nostr-relay.nix
-    ../../2configs/home/nostr-files.nix
+		# ../../2configs/home/nostr-relay.nix
+		# ../../2configs/home/nostr-files.nix
 
     # ../../2configs/home/mdrss.nix
     ../../2configs/home/jellyfin.nix
@@ -166,21 +168,110 @@
     ../../2configs/home/zigbee/omo.nix
     ../../2configs/home/streams.nix
     # ../../2configs/home/esphome.nix
-    ../../2configs/home/audio-dl.nix
+    # ../../2configs/home/audio-dl.nix
     ../../2configs/home/podfetch.nix
     ../../2configs/home/karakeep
     ../../2configs/home/hister
     #../../2configs/home/yamtrack.nix
     ../../2configs/home/yamtrack-module.nix
     ../../2configs/home/changedetection.nix
-    ../../2configs/home/hue.nix
+		# ../../2configs/home/hue.nix
     # ../../2configs/home/bibchecker.nix
     ../../2configs/home/rate-everything.nix
     ../../2configs/home/goprocopy.nix
     ../../2configs/home/patternbuffer.nix
 
- # German TTS server (Wyoming protocol) for Home Assistant
- ../../2configs/tts/neutts.nix
+		# German TTS server (Wyoming protocol) for Home Assistant
+		#../../2configs/tts/neutts.nix
+
+    # audio.cpp speech server (Vulkan on the Intel iGPU) + wyoming bridges
+    # for Home Assistant: STT (whisper/parakeet/qwen3-asr) and TTS
+    # (supertonic/kitten/qwen3/voxtral/phonon). Benchmark matrix + perf
+    # report: ./benchmark.md next to this file.
+    ../../2configs/tts/audiocpp.nix
+    {
+      services.audiocpp.enable = true;
+      services.audiocpp.models = {
+        # STT
+        whisper = {
+          family = "crisperwhisper";
+          model = pkgs.audio-cpp-models.whisper-turbo-q8;
+          task = "asr";
+          language = "de";
+        };
+        parakeet = {
+          family = "parakeet_tdt";
+          model = pkgs.audio-cpp-models.parakeet-tdt-q8;
+          task = "asr";
+        };
+        qwen3-asr = {
+          family = "qwen3_asr";
+          model = pkgs.audio-cpp-models.qwen3-asr-q8;
+          task = "asr";
+          language = "de";
+        };
+        # TTS
+        supertonic = {
+          family = "supertonic";
+          model = pkgs.audio-cpp-models.supertonic-3-q8;
+          task = "tts";
+          language = "de";
+          options = { voice_id = "M1"; };
+        };
+        kitten = {
+          family = "kitten_tts2";
+          model = pkgs.audio-cpp-models.kitten-tts2-q8;
+          task = "tts";
+        };
+        qwen3-tts = {
+          family = "qwen3_tts";
+          model = pkgs.audio-cpp-models.qwen3-tts-q8;
+          task = "tts";
+          language = "de";
+          options = { voice_id = "aiden"; };
+        };
+        voxtral = {
+          family = "voxtral_tts";
+          model = pkgs.audio-cpp-models.voxtral-tts-q8;
+          task = "tts";
+          options = { voice_id = "de_male"; };
+        };
+        phonon = {
+          family = "gradium_phonon";
+          model = pkgs.audio-cpp-models.gradium-phonon-q8;
+          task = "tts";
+          load_options = { language = "german"; };
+        };
+      };
+    }
+    # Parakeet STT (Wyoming protocol) for Home Assistant. Module
+    # services.wyoming.faster-whisper ships in nixpkgs' module-list, no import.
+    {
+      services.wyoming.faster-whisper.servers.parakeet = {
+        # disabled 2026-12-22 in favour of audio.cpp supertonic TTS; re-enable
+        # when needed (audiocpp has no parakeet family wired yet)
+        enable = false;
+        # Pinned: the NixOS module only installs the sherpa-onnx extra when
+        # sttLibrary = "sherpa" (or auto + language en). With auto + de the
+        # runtime falls back to FasterWhisperTranscriber (CTranslate2), which
+        # cannot run Parakeet — caught by the parakeet-stt VM test.
+        sttLibrary = "sherpa";
+        model = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8";
+        language = "de";
+        uri = "tcp://0.0.0.0:10200";
+        zeroconf.enable = false;
+        # Module pins HF_HOME to tmpfs /tmp/huggingface and runs DynamicUser.
+        # The module already passes --data-dir /var/lib/wyoming/faster-whisper
+        # (its StateDirectory); keep that value via mkForce on the UNIT's
+        # StateDirectory (the server submodule has NO serviceConfig option --
+        # verified by eval) so the downloaded Parakeet model survives reboots.
+        # Service runs as root (DynamicUser + User wyoming-faster-whisper),
+        # so writing the 0700 StateDirectory succeeds.
+        extraArgs = [ ];
+      };
+      systemd.services.wyoming-faster-whisper-parakeet.serviceConfig.StateDirectory =
+        lib.mkForce [ "wyoming/faster-whisper" ];
+    }
 
     # clevis/tang setup
     # ../../2configs/home/tang.nix
