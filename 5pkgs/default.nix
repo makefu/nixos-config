@@ -1,3 +1,4 @@
+{ inputs }:
 final: prev:
 with prev.lib;
 with builtins;
@@ -32,6 +33,8 @@ in
       torchao = pyprev.torchao.overridePythonAttrs (_: {
         doCheck = false;
       });
+      # (setuptools<81 pin lives in 5pkgs/wyoming-audiocpp/default.nix,
+      # scoped to that build only.)
     })
   ];
 
@@ -98,6 +101,25 @@ in
       sha256 = "18ddzyh11bywrhzdkzvrl7nvgp5gdb4k1s0zxbz2bkhd14vi72bb";
     };
   };
+
+  # audio.cpp (Vulkan build for omo's Intel iGPU). Uses upstream's own flake
+  # package; we only flip vulkanSupport on.
+  audio-cpp = inputs.audio-cpp.packages.${prev.stdenv.hostPlatform.system}.vulkan;
+
+  # wyoming_audiocpp bridges; raw source from the flake input, vendored
+  # recipe at 5pkgs/wyoming-audiocpp/default.nix.
+  # Bypasses the local callPackage shim: its obsolete-override check forces
+  # `override ? name`, which drags in the top-level `src` alias (a throw in
+  # current nixpkgs). Upstream has no override to check against anyway.
+  wyoming-audiocpp = prev.callPackage ./wyoming-audiocpp {
+    srcPath = lib.cleanSource inputs.wyoming-audiocpp;
+  };
+
+  # audio.cpp benchmark matrix: every model the omo perf report exercises
+  # (STT: whisper/parakeet/qwen3-asr; TTS: kitten/qwen3/voxtral/phonon/
+  # supertonic). The production supertonic-3-gguf stays separate (orig dtype,
+  # different file from the matrix's q8_0).
+  audio-cpp-models = prev.callPackage ./audio-cpp-model { };
 
 }
 

@@ -126,6 +126,12 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
+    # herdr-eternal: roaming-friendly transport for `herdr --remote`
+    # (WebSocket/QUIC instead of ssh). Ships the NixOS module for the daemon
+    # (nix/module.nix); gum + omo run the server, clients connect with
+    # herdr-eternal-ssh. Own crane/herdr pins, so no follows.
+    herdr-eternal.url = "github:Mic92/herdr-eternal-server";
+
     # OMP (can1357/oh-my-pi): pi fork with its own native config tree
     # (~/.omp/agent). Ships a home-manager module (programs.omp) that writes a
     # writable config.yml; we keep the rest of the pi config tree mirrored next
@@ -192,6 +198,18 @@
     # branch tip = upstream 0.14.0 + guard honeypot commits.
     isso = {
       url = "github:makefu/isso/guard-honeypot-field";
+      flake = false;
+    };
+
+    # audio.cpp: pure-C++ ggml audio inference engine. Consumed as a flake
+    # input; 5pkgs/audio-cpp overrides its package with vulkanSupport.
+    audio-cpp.url = "github:0xShug0/audio.cpp";
+    audio-cpp.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Wyoming-protocol bridge in front of audio.cpp's HTTP server. No flake
+    # upstream (dev branch); consumed as raw source by 5pkgs/wyoming-audiocpp.
+    wyoming-audiocpp = {
+      url = "github:m-abs/wyoming_audiocpp";
       flake = false;
     };
   };
@@ -264,6 +282,17 @@
           pkgs = nixpkgs.legacyPackages.${x86};
           inherit self;
         };
+        # Parakeet STT Wyoming end-to-end VM test (heavy: model download +
+        # CPU transcription).
+        parakeet-stt = import ./0tests/parakeet-stt {
+          pkgs = nixpkgs.legacyPackages.${x86};
+        };
+        # audio.cpp supertonic-3 Wyoming TTS end-to-end VM test (CPU backend
+        # in QEMU; heavy: ~454 MB model download).
+        audiocpp-tts = import ./0tests/audiocpp-tts {
+          pkgs = nixpkgs.legacyPackages.${x86};
+          inherit self;
+        };
       };
     };
     nixosModules =
@@ -274,7 +303,7 @@
           (name: !lib.hasPrefix "." name)
           (lib.attrNames (builtins.readDir ./3modules))));
 
-          overlays.default = import ./5pkgs/default.nix;
+    overlays.default = import ./5pkgs/default.nix { inherit inputs; };
     packages.x86_64-linux.liveiso = self.nixosConfigurations.liveiso.config.system.build.isoImage;
     packages.x86_64-linux.nvim = import ./2configs/editor/neovim/package.nix {
       system = "x86_64-linux";

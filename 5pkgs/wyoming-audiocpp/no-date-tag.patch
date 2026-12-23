@@ -1,0 +1,11 @@
+diff --git a/setuptools/command/egg_info.py b/setuptools/command/egg_info.py
+--- a/setuptools/command/egg_info.py
++++ b/setuptools/command/egg_info.py
+@@ -158,7 +158,7 @@ class InfoCommon:
+         version = ''
+         if self.tag_build:
+             version += self.tag_build
+-        if self.tag_date:
++        if self.tag_date and os.environ.get("SETUPTOOLS_NO_DATE_TAG") != "1":
+             version += time.strftime("%Y%m%d")
+         return version
