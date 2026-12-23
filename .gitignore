@@ -6,3 +6,5 @@ tmp/
 secrets/x2/
 secrets/x/
 __pycache__
+.ha-token
+.omp/
