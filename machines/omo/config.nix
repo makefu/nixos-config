@@ -72,7 +72,7 @@
     ../../2configs/tools/core.nix
     ../../2configs/tools/dev.nix
     ../../2configs/tools/agent.nix
-    ../../2configs/tools/herdr-eternal.nix
+    # ../../2configs/tools/herdr-eternal.nix   # disabled: keep in tree until transport needed
     ../../2configs/tools/desktop.nix
     ../../2configs/tools/mobility.nix
     ../../2configs/tools/consoles.nix
