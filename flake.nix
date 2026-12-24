@@ -218,6 +218,10 @@
       url = "github:m-abs/wyoming_audiocpp";
       flake = false;
     };
+
+    # simple-nixos-mailserver for syntax-fehler.de (runs on gum).
+    simple-nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
+    simple-nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   description = "Flake of makefu";

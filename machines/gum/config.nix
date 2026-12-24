@@ -76,7 +76,7 @@
 
     # services
     # ../../2configs/sabnzbd.nix
-    # ../../2configs/mail/mail.euer.nix
+    ../../2configs/mail/syntax-fehler.nix
     # { krebs.exim.enable = mkDefault true; }
     ../../2configs/nix-community/mediawiki-matrix-bot.nix
 
