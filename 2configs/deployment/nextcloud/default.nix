@@ -68,7 +68,7 @@ systemd.services.nextcloud-setup = {
     enable = true;
     configureRedis = true;
 
-    package = pkgs.nextcloud33;
+    package = pkgs.nextcloud34;
     hostName = "o.euer.krebsco.de";
     # Use HTTPS for links
     https = true;
