@@ -58,8 +58,14 @@ in
       userName = "Felix.Richter@syntax-fehler.de";
       imap = {
         host = "syntax-fehler.de";
+        # Parity with the old profile: STARTTLS on 143 (socketType 2).
+        # IONOS advertises STARTTLS on 143; the old TB profile used
+        # exactly this. Explicit port so the TB module does not default
+        # to 143 with implicit TLS (which broke login).
+        port = 143;
         tls = {
           enable = true;
+          useStartTls = true;
         };
       };
       mbsync = {
