@@ -31,6 +31,9 @@
         # SNMS hashes this plaintext secret for Dovecot at activation
         # (passwordFile → doveadm pw; hashedPasswordFile would NOT hash).
         passwordFile = config.sops.secrets."makefu-syntax-fehler-mail.pw".path;
+        # Server-side filtering at LMTP delivery, migrated from the old
+        # Thunderbird profile's msgFilterRules.dat (see docs/mail/README.md).
+        sieveScript = builtins.readFile ./syntax-fehler-sieve.sieve;
       };
     };
 
