@@ -34,7 +34,7 @@ in {
         copy-on-select = "primary";
         confirm-close-surface = false;
         quit-after-last-window-closed = true;
-        scrollback-limit-lines = 100000;
+        scrollback-limit-lines = 1000000;
         bell-features = "no-system,no-audio,attention,title,no-border";
 
         # --- keybindings (ported from kitty config) ---

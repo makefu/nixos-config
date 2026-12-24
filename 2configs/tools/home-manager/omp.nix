@@ -112,8 +112,7 @@ in
         reasoning = true;
         input = [ "text" "image" ];
         #contextWindow = 262144;
-        #contextWindow = 1048576;
-        contextWindow =  400000; # lower if talking to p0 via ai.r
+        contextWindow = 1048576;
         cost = qwenCost;
         compat = qwenCompat;
       }];
