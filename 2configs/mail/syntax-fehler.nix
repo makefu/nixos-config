@@ -27,7 +27,9 @@
         # catch-all: every address of syntax-fehler.de that has no other
         # mailbox/alias/forward is delivered here (receiving only).
         catchAll = [ "syntax-fehler.de" ];
-        hashedPasswordFile = config.sops.secrets."makefu-syntax-fehler-mail.pw".path;
+        # SNMS hashes this plaintext secret for Dovecot at activation
+        # (passwordFile → doveadm pw; hashedPasswordFile would NOT hash).
+        passwordFile = config.sops.secrets."makefu-syntax-fehler-mail.pw".path;
       };
     };
 
