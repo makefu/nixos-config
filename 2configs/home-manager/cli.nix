@@ -1,5 +1,5 @@
 {pkgs, ... }: {
-  imports = [ ./zsh.nix ];
+  imports = [ ./zsh.nix ./git.nix ];
   home-manager.users.makefu = {
     programs.direnv = {
       enableZshIntegration = true;
