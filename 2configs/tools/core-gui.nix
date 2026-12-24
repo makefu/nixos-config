@@ -22,6 +22,5 @@
     xbacklight
     scrot
     libnotify
-    thunderbird
   ];
 }

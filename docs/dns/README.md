@@ -49,7 +49,7 @@ the quotes itself; a quoted value fails with statuscode 4013.
 | `mx`              | A    | `142.132.189.140`                                                | NEW: gum, simple-nixos-mailserver (`2configs/mail/syntax-fehler.nix`) |
 | `mail`            | A    | `82.165.61.34`                                                   | OLD: IONOS server, untouched until cutover |
 | `@` (apex)        | A    | `82.165.61.34`                                                   | OLD: IONOS web/mail, untouched |
-| `@` (apex)        | MX   | `10 mail.syntax-fehler.de`                                       | Points at the OLD server's hostname; unchanged until cutover |
+| `@` (apex)        | MX   | `10 mx.syntax-fehler.de`                                        | CUT OVER 2026-12-24: inbound mail now routes to the NEW gum server |
 | `@` (apex)        | TXT  | `v=spf1 mx a:mx.syntax-fehler.de -all`                           | SPF covering both servers (old via `mx`, new via `a:mx`) |
 | `mail._domainkey` | TXT  | `v=DKIM1; k=rsa; p=…`                                            | NEW server's DKIM public key; published after first gum deploy (value from `/var/dkim/syntax-fehler.de.mail.txt` on gum) |
 | `_dmarc`          | TXT  | `v=DMARC1; p=none; rua=mailto:dmarc-rua@syntax-fehler.de; ruf=mailto:dmarc-ruf@syntax-fehler.de; ri=86400; fo=1;` | `p=none` during the transition; tighten after cutover |
@@ -57,21 +57,15 @@ the quotes itself; a quoted value fails with statuscode 4013.
 Note `default._domainkey` (the OLD server's DKIM key) also exists and
 must survive mail changes.
 
-## Cutover procedure
+## Cutover procedure (DONE 2026-12-24)
 
-Inbound mail still flows to the OLD IONOS server: the apex MX points at
-`mail.syntax-fehler.de`, whose A record is `82.165.61.34`. The new
-server is reachable only under its own hostname `mx.syntax-fehler.de`.
-At cutover, once the old server is drained, keep the MX target
-hostname and flip the A record:
+The apex MX was moved from `mail.syntax-fehler.de` to `mx.syntax-fehler.de`
+(netcup `set @ MX mx.syntax-fehler.de --priority 10`), so inbound mail now
+routes to the NEW gum server. The OLD IONOS records (`mail`/`@` A →
+82.165.61.34, `default._domainkey`) are kept until the old server is fully
+drained, then may be removed.
 
-```sh
-netcup-dns -e /tmp/nc.env syntax-fehler.de set mail A 142.132.189.140
-```
-
-(MX rows reference hostnames, not IPs, so this single change moves all
-inbound mail to gum; the old `mx` A record may then be removed.) After
-delivery is confirmed on the new server, tighten DMARC:
+After delivery on the new server is confirmed, tighten DMARC:
 
 ```sh
 netcup-dns -e /tmp/nc.env syntax-fehler.de set _dmarc TXT 'v=DMARC1; p=quarantine; rua=mailto:dmarc-rua@syntax-fehler.de; ruf=mailto:dmarc-ruf@syntax-fehler.de; ri=86400; fo=1;'

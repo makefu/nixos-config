@@ -4,11 +4,12 @@
 
   # DNS records to manage for this server (see docs/dns/README.md):
   #   mx.syntax-fehler.de.   A     142.132.189.140
+  #   syntax-fehler.de.      MX    10 mx.syntax-fehler.de   (apex, cut over 2026-12-24)
   #   syntax-fehler.de.      TXT   "v=spf1 mx a:mx.syntax-fehler.de -all"
   #   mail._domainkey.       TXT   <DKIM public key, printed on first boot>
   #   _dmarc.                TXT   "v=DMARC1; p=none; rua=mailto:dmarc-rua@syntax-fehler.de; ruf=mailto:dmarc-ruf@syntax-fehler.de; ri=86400; fo=1;"
-  # The apex MX (10 mail.syntax-fehler.de) and mail./@ -> 82.165.61.34 are the
-  # OLD IONOS server and MUST NOT be changed until cutover.
+  # The OLD IONOS records (mail./@ A -> 82.165.61.34, default._domainkey)
+  # are kept until the old server is fully drained.
 
   sops.secrets."makefu-syntax-fehler-mail.pw" = { };
 

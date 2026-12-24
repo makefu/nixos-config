@@ -49,6 +49,7 @@
     ../../2configs/nix/github-token.nix
     ../../2configs/home-manager/ssh.nix
     ../../2configs/home-manager/mail.nix
+    ../../2configs/home-manager/thunderbird.nix
     # ../../2configs/home-manager/taskwarrior.nix
 
     # ../../2configs/llm/ollama.nix
