@@ -264,7 +264,7 @@ in {
           publicKey = server.publicKey;
           endpoint = "${cfg.client.endpoint}:${toString cfg.port}";
           allowedIPs = [
-            "fd42:euer::/64"  # ULA range for internal traffic
+            "fd42:e1e0::/64"  # ULA range for internal traffic
             "172.27.70.0/24"  # IPv4 internal range (NATed via server)
           ] ++ optional cfg.client.ipv6DefaultRoute
             "::/0"            # default route for IPv6 internet via server
