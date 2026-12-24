@@ -7,15 +7,10 @@
 
 require ["fileinto", "mailbox", "envelope"];
 
-# BGT
-if address :is ["From","To","Cc","Bcc"] "talk-ml@binaergewitter.de" {
-    fileinto "Mailinglists/BGT";
-    stop;
-}
 
 # Reisen Preise
 if address :is ["From","To","Cc","Bcc"] "airhint.com@syntax-fehler.de" {
-    fileinto "Reisen/prices";
+    fileinto "Reisen.prices";
     stop;
 }
 
@@ -31,7 +26,7 @@ if anyof(
     header :contains "x-google-group-id" "8",
     header :contains "x-google-group-id" "9",
     header :contains "x-google-group-id" "0") {
-    fileinto "Junk/groups";
+    fileinto "Junk.groups";
     stop;
 }
 
@@ -39,7 +34,7 @@ if anyof(
 if allof(
     header :contains "Subject" "Deal-Alarm",
     header :contains "From" "nicht-antworten@mydealz.de") {
-    fileinto "Einkaufen/Werbung";
+    fileinto "Einkaufen.Werbung";
     stop;
 }
 
@@ -68,7 +63,7 @@ if anyof(
     header :contains "Subject" "Erinnerung: Holen Sie Ihr Paket bei Amazon Hub Locker",
     header :matches "Subject" "Abgeholt: *",
     header :contains "From" "NoReply.ODD@dhl.com") {
-    fileinto "Einkaufen/Zustellung";
+    fileinto "Einkaufen.Zustellung";
     stop;
 }
 
@@ -78,15 +73,10 @@ if address :is ["From","To","Cc","Bcc"] "e-wie-einfach@syntax-fehler.de" {
     stop;
 }
 
-# Mailing List Memberships
-if header :contains "Subject" "mailing list memberships reminder" {
-    fileinto "Mailinglists/Memberships";
-    stop;
-}
 
 # games
 if address :contains ["From","To","Cc","Bcc"] "steam@syntax-fehler.de" {
-    fileinto "Infos/Games";
+    fileinto "Games";
     stop;
 }
 
@@ -100,13 +90,19 @@ if anyof(
     address :is ["From","To","Cc","Bcc"] "quirion.de@syntax-fehler.de",
     address :is ["From","To","Cc","Bcc"] "diebayerische.de@syntax-fehler.de",
     address :is ["From","To","Cc","Bcc"] "kabelbw.de@syntax-fehler.de") {
-    fileinto "wichtig/Finanzen";
+    fileinto "Finanzen";
     stop;
 }
 
 # Einkaufen Messages
 if header :contains "To" "ebay-kleinanzeigen.de@syntax-fehler.de" {
-    fileinto "Einkaufen/Bieten";
+    fileinto "Einkaufen.Bieten";
+    stop;
+}
+
+# BGT
+if address :is ["From","To","Cc","Bcc"] "talk-ml@binaergewitter.de" {
+    fileinto "Mailinglists.BGT";
     stop;
 }
 
@@ -118,7 +114,19 @@ if anyof(
     address :contains ["From","To","Cc","Bcc"] "key@shackspace.de",
     address :contains ["From","To","Cc","Bcc"] "public@lists.shackspace.de",
     address :contains ["From","To","Cc","Bcc"] "public@shackspace.de") {
-    fileinto "Mailinglists/Shack";
+    fileinto "Mailinglists.Shack";
+    stop;
+}
+
+# Mailing List Memberships
+if header :contains "Subject" "mailing list memberships reminder" {
+    fileinto "Mailinglists.Memberships";
+    stop;
+}
+
+# To is: tz-announce@syntax-fehler.de
+if address :is ["From","To","Cc","Bcc"] "tz-announce@syntax-fehler.de" {
+    fileinto "Mailinglists.tz-announce";
     stop;
 }
 
@@ -132,19 +140,14 @@ if allof(
 
 # To is: dmarc-rua@syntax-fehler.de
 if address :is ["From","To","Cc","Bcc"] "dmarc-rua@syntax-fehler.de" {
-    fileinto "Infos/DMARC";
+    fileinto "Infos.DMARC";
     stop;
 }
 
-# To is: tz-announce@syntax-fehler.de
-if address :is ["From","To","Cc","Bcc"] "tz-announce@syntax-fehler.de" {
-    fileinto "Infos/tz-announce";
-    stop;
-}
 
 # Social Work
 if address :is ["From","To","Cc","Bcc"] "linkedin@syntax-fehler.de" {
-    fileinto "Infos/Social";
+    fileinto "Infos.Social";
     stop;
 }
 
@@ -173,27 +176,27 @@ if anyof(
 # mails without a parseable org fall back to dev/github.
 if header :contains "x-original-to" "github-notify@syntax-fehler.de" {
     if header :contains "Reply-To" "makefu/" {
-        fileinto "dev/github/makefu";
+        fileinto "dev.github.makefu";
     } elsif header :contains "Reply-To" "krebs/" {
-        fileinto "dev/github/krebs";
+        fileinto "dev.github.krebs";
     } elsif header :contains "Reply-To" "NixOS/" {
-        fileinto "dev/github/NixOS";
+        fileinto "dev.github.NixOS";
     } elsif header :contains "Reply-To" "nix-community/" {
-        fileinto "dev/github/nix-community";
+        fileinto "dev.github.nix-community";
     } elsif header :contains "Reply-To" "Binaergewitter/" {
-        fileinto "dev/github/Binaergewitter";
+        fileinto "dev.github.Binaergewitter";
     } elsif header :contains "To" "makefu/" {
-        fileinto "dev/github/makefu";
+        fileinto "dev.github.makefu";
     } elsif header :contains "To" "krebs/" {
-        fileinto "dev/github/krebs";
+        fileinto "dev.github.krebs";
     } elsif header :contains "To" "NixOS/" {
-        fileinto "dev/github/NixOS";
+        fileinto "dev.github.NixOS";
     } elsif header :contains "To" "nix-community/" {
-        fileinto "dev/github/nix-community";
+        fileinto "dev.github.nix-community";
     } elsif header :contains "To" "Binaergewitter/" {
-        fileinto "dev/github/Binaergewitter";
+        fileinto "dev.github.Binaergewitter";
     } else {
-        fileinto "dev/github";
+        fileinto "dev.github";
     }
     stop;
 }

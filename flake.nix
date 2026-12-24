@@ -303,6 +303,20 @@
           pkgs = nixpkgs.legacyPackages.${x86};
           inherit self;
         };
+        # Sieve eval gate: validate 2configs/mail/syntax-fehler-sieve.sieve
+        # syntax so invalid sieve never reaches the mail host. Uses nixpkgs
+        # check-sieve (standalone RFC-5228 syntax checker, no dovecot
+        # plugin loading needed — unlike sievec, which cannot load the
+        # pigeonhole settings plugin outside a full dovecot install).
+        sieve-syntax-fehler =
+          let
+            pkgs = pkgsForSystem x86;
+          in
+          pkgs.runCommand "sieve-syntax-fehler-check" { nativeBuildInputs = [ pkgs.check-sieve ]; } ''
+            mkdir -p $out
+            check-sieve ${./2configs/mail/syntax-fehler-sieve.sieve}
+            touch $out/ok
+          '';
       };
     };
     nixosModules =
