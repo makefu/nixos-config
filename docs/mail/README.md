@@ -37,6 +37,18 @@ Translation notes:
 - Filter order is preserved; each block ends with `stop` so the first match
   wins, like TB.
 
+## Github notifications
+
+Github notification mail (`x-original-to: github-notify@syntax-fehler.de`)
+is sorted by organization into `dev/github/<org>`: `makefu`, `krebs`,
+`NixOS`, `nix-community`, `Binaergewitter`, plus any other org seen in the
+`Reply-To: <org>/<repo>` header (matched with `:contains "<org>/"`, no
+string-comparison extension needed). Mails without a parseable org (e.g.
+direct `To: github-notify@…`) fall back to `dev/github`.
+
+Verified with `sieve-test` against real notification mail for every org
+branch and the fallback.
+
 ## Editing filters
 
 1. Edit `2configs/mail/syntax-fehler-sieve.sieve`.
