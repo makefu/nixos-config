@@ -189,6 +189,8 @@
     # (supertonic/kitten/qwen3/voxtral/phonon). Benchmark matrix + perf
     # report: ./benchmark.md next to this file.
     ../../2configs/tts/audiocpp.nix
+    # Function form: the vhost below reads config.services.audiocpp.httpPort.
+    ({ config, pkgs, lib, ... }:
     {
       services.audiocpp.enable = true;
       services.audiocpp.models = {
@@ -243,7 +245,17 @@
           load_options = { language = "german"; };
         };
       };
-    }
+
+      # Relayed HTTPS for the VPN-only audio.cpp endpoint used by
+      # chapter-marker STT (audio.euer.syntax-fehler.de -> local httpPort).
+      makefu.cert-relay.euer.client.nginxVhosts.audio = {
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:${toString config.services.audiocpp.httpPort}";
+          # chunk WAV uploads up to ~50MB; cold model loads take minutes.
+          extraConfig = "client_max_body_size 128m; proxy_read_timeout 600s;";
+        };
+      };
+    })
     # Parakeet STT (Wyoming protocol) for Home Assistant. Module
     # services.wyoming.faster-whisper ships in nixpkgs' module-list, no import.
     {
